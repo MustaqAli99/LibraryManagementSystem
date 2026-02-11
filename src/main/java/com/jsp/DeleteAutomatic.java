@@ -1,0 +1,37 @@
+package com.jsp;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+@WebServlet("/deleteauto")
+public class DeleteAutomatic extends HttpServlet{
+	@Override
+	protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+		int id=Integer.parseInt(req.getParameter("book_id"));
+		String url = "jdbc:mysql://localhost:3306/library_management_system";
+		String user = "root";
+		String pass = "root";
+		PrintWriter out = resp.getWriter();
+		try {
+		    Class.forName("com.mysql.cj.jdbc.Driver");
+
+		    try(Connection connection = DriverManager.getConnection(url, user, pass);
+		        PreparedStatement ps = connection.prepareStatement(
+		            "DELETE FROM books where book_id=?")) {
+		        ps.setInt(1, id);
+		        ps.executeUpdate();
+		        resp.sendRedirect("displayall");
+		    }
+		} catch(Exception e) {
+		    e.printStackTrace();
+		}
+	}
+}
